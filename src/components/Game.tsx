@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Board from "./Board";
 
 export default function Game() {
@@ -6,22 +6,9 @@ export default function Game() {
         Array(9).fill(null)
     );
     const [isXNext, setIsXNext] = useState(true);
-    const [winner, setWinner] = useState("")
-
+    const [winner, setWinner] = useState<(string | null)>(null)
     const currentPlayer = isXNext? "X":"O"
-
-    function checkSquareTaken(index: number): Boolean {
-        return squares[index] != null
-    }
-
-    function isCombAWinner(comb: number[], currentPlayer: string): Boolean {
-        return squares[comb[0]] == currentPlayer &&
-                squares[comb[1]] == currentPlayer &&
-                squares[comb[2]] == currentPlayer
-    }
-
-    function checkForWinner(currentPlayer: string): Boolean {
-        const winningCombinations: number[][] = [
+    const winningCombinations: number[][] = [
             [0,1,2],
             [3,4,5],
             [6,7,8],
@@ -32,25 +19,41 @@ export default function Game() {
             [2,4,6]
         ];
 
-        return winningCombinations.some((combination) => isCombAWinner(combination,currentPlayer))
+    function checkSquareTaken(index: number): Boolean {
+        return squares[index] != null
+    }
+
+    function checkCombination(comb: number[], newSquares: (string | null)[]): Boolean {
+        return newSquares[comb[0]] == currentPlayer &&
+                newSquares[comb[1]] == currentPlayer &&
+                newSquares[comb[2]] == currentPlayer
+    }
+
+    function checkForWinner(newSquares: (string | null)[]): Boolean {
+        winningCombinations.forEach((c) => console.log(checkCombination(c,newSquares)))
+        return winningCombinations.some((combination) => 
+            checkCombination(combination,newSquares))
     }
 
     function handleSquareClick(index: number) {
         if(checkSquareTaken(index)) {
             alert("this square is taken...")
         } else {
-            setSquares(() => {
-                const copy: (string | null)[] = [...squares];
-                copy[index] = currentPlayer;
-                return copy;
-            })
+            const newSquares: (string | null)[] = [...squares]
+            newSquares[index] = currentPlayer;
+            handleNextTurn(newSquares)
+            setSquares(newSquares);
+        }    
+    }
 
-            if(checkForWinner(currentPlayer)) {
-                alert(`${currentPlayer} is the winner!`)
-                setWinner(currentPlayer)
+    function handleNextTurn(newSquares: (string | null)[]) {
+        if(checkForWinner(newSquares)) {
+                setWinner(currentPlayer);
+                alert(`${currentPlayer} is the winner`);
+
+            } else {
+                 setIsXNext(prev => !prev)
             }
-            setIsXNext(!isXNext)
-        }
     }
 
     return (
