@@ -6,10 +6,11 @@ export default function Game() {
         Array(9).fill(null)
     );
     const [isXNext, setIsXNext] = useState(true);
+    const currentPlayer = isXNext? "X":"O"
 
     function handleSquareClick(index: number) {
-        // Temporary: no gameplay logic yet
-        console.log("Clicked square:", index);
+        squares[index] = currentPlayer
+        setIsXNext(!isXNext)
     }
 
     return (
