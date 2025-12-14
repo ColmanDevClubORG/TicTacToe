@@ -8,9 +8,17 @@ export default function Game() {
     const [isXNext, setIsXNext] = useState(true);
     const currentPlayer = isXNext? "X":"O"
 
+    function checkSquareTaken(index: number): Boolean {
+        return squares[index] != null
+    }
+
     function handleSquareClick(index: number) {
-        squares[index] = currentPlayer
-        setIsXNext(!isXNext)
+        if(checkSquareTaken(index)) {
+            alert("this square is taken...")
+        } else {
+            squares[index] = currentPlayer
+            setIsXNext(!isXNext)
+        }
     }
 
     return (
