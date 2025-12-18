@@ -1,0 +1,17 @@
+.next-player-icon {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.rest-btn {
+  border-radius: 0.8em;
+  padding: 1em 2em;
+  font-size: 1em;
+  background-color: rgba(56, 61, 124, 0.744);
+}
+
+.rest-btn:hover {
+  box-shadow: 1px 1px 4px rgb(0, 0, 0);
+  cursor: pointer;
+  background-color: rgb(56, 61, 124);
+}
