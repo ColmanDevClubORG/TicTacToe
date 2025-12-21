@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Board from "./Board";
 
 export default function Game() {
@@ -6,8 +6,8 @@ export default function Game() {
         Array(9).fill(null)
     );
     const [isXNext, setIsXNext] = useState(true);
-    const [winner, setWinner] = useState<(string | null)>(null)
     const currentPlayer = isXNext? "X":"O"
+    const [winner, setWinner] = useState<(string | null)>(null)
     const winningCombinations: number[][] = [
             [0,1,2],
             [3,4,5],
@@ -17,22 +17,26 @@ export default function Game() {
             [2,5,8],
             [0,4,8],
             [2,4,6]
-        ];
+    ];
 
     function checkSquareTaken(index: number): Boolean {
         return squares[index] != null
     }
 
     function checkCombination(comb: number[], newSquares: (string | null)[]): Boolean {
-        return newSquares[comb[0]] == currentPlayer &&
-                newSquares[comb[1]] == currentPlayer &&
-                newSquares[comb[2]] == currentPlayer
+        return newSquares[comb[0]] !== null &&
+                newSquares[comb[1]] === newSquares[comb[0]] &&
+                newSquares[comb[2]] === newSquares[comb[1]]
     }
 
-    function checkForWinner(newSquares: (string | null)[]): Boolean {
-        winningCombinations.forEach((c) => console.log(checkCombination(c,newSquares)))
-        return winningCombinations.some((combination) => 
-            checkCombination(combination,newSquares))
+    function calculateWinner(newSquares: (string | null)[]): (string | null) {
+        for(const comb of winningCombinations) {
+            if(checkCombination(comb, newSquares)) {
+                return newSquares[comb[0]]
+            }
+        }
+
+        return null;
     }
 
     function handleSquareClick(index: number) {
@@ -41,20 +45,15 @@ export default function Game() {
         } else {
             const newSquares: (string | null)[] = [...squares]
             newSquares[index] = currentPlayer;
-            handleNextTurn(newSquares)
-            setSquares(newSquares);
+            const winner = calculateWinner(newSquares)
+            setIsXNext(prev => !prev)
+            setSquares(newSquares)
+            setWinner(winner)
         }    
     }
 
-    function handleNextTurn(newSquares: (string | null)[]) {
-        if(checkForWinner(newSquares)) {
-                setWinner(currentPlayer);
-                alert(`${currentPlayer} is the winner`);
 
-            } else {
-                 setIsXNext(prev => !prev)
-            }
-    }
+
 
     return (
         <div className="game-container">
@@ -62,6 +61,7 @@ export default function Game() {
 
             <Board squares={squares} onSquareClick={handleSquareClick} />
             <p>Next Player: {isXNext ? "X" : "O"}</p>
+            <p>{winner && `Winner is: ${winner}`}</p>
 
         </div>
     );
