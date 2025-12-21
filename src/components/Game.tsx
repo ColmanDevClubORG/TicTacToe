@@ -6,8 +6,12 @@ export default function Game() {
         Array(9).fill(null)
     );
     const [isXNext, setIsXNext] = useState(true);
-    const currentPlayer = isXNext? "X":"O"
     const [winner, setWinner] = useState<(string | null)>(null)
+    const turnTime = 10;
+    const X = "x"
+    const O = "O";
+    const currentPlayer = isXNext? X:O
+    const[timeLeft, setTimeLeft] = useState(turnTime)
     const winningCombinations: number[][] = [
             [0,1,2],
             [3,4,5],
@@ -18,6 +22,26 @@ export default function Game() {
             [0,4,8],
             [2,4,6]
     ];
+
+    const tide = !winner && !squares.flat().includes(null)
+    const winnerText = tide? "It's A tide": winner? `winner is ${winner}`: ""
+    const nextTurnText = `Next Player: ${isXNext ? X : O}`
+
+    useEffect(() => {
+        if(winner || tide) return
+
+        if(timeLeft <= 0) {
+            setIsXNext(prev => !prev)
+            setTimeLeft(turnTime)
+        };
+
+        const timer = setTimeout(() => {
+            setTimeLeft(timeLeft - 1)
+        }, 1000)
+
+        return () => clearTimeout(timer)
+
+    },[timeLeft])
 
     function checkCombination(comb: number[], newSquares: (string | null)[]): Boolean {
         return newSquares[comb[0]] !== null &&
@@ -39,6 +63,7 @@ export default function Game() {
         const newSquares: (string | null)[] = [...squares]
             newSquares[index] = currentPlayer;
             const winner = calculateWinner(newSquares)
+            setTimeLeft(turnTime)
             if(!winner) {
                 setIsXNext(prev => !prev)
             }
@@ -57,8 +82,9 @@ export default function Game() {
         <div className="game-container">
             <h1>Tic Tac Toe</h1>
             <Board squares={squares} onSquareClick={handleSquareClick} isGameOver={!!winner}/>
-            <p>{winner? `Winner is: ${winner}`: `Next Player: ${isXNext ? "X" : "O"}`}</p>
-            {winner && <button onClick={reset}>Play Again</button>}
+            <p>{winnerText || nextTurnText}</p>
+            {(winner || tide) && <button onClick={reset}>Play Again</button>}
+            <p>{!(winner || tide) && `time: ${timeLeft}`}</p>
 
         </div>
     );
