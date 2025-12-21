@@ -44,12 +44,19 @@ export default function Game() {
             setWinner(winner)
     }
 
+    function reset() {
+        setSquares(Array(9).fill(null))
+        setWinner(null)
+        setIsXNext(true)
+    }
+
     return (
         <div className="game-container">
             <h1>Tic Tac Toe</h1>
             <Board squares={squares} onSquareClick={handleSquareClick} isThereAWinner={!!winner}/>
             <p>Next Player: {isXNext ? "X" : "O"}</p>
             <p>{winner && `Winner is: ${winner}`}</p>
+            {winner && <button onClick={reset}>Play Again</button>}
 
         </div>
     );
