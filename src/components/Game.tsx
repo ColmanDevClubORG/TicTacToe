@@ -52,14 +52,10 @@ export default function Game() {
         }    
     }
 
-
-
-
     return (
         <div className="game-container">
             <h1>Tic Tac Toe</h1>
-
-            <Board squares={squares} onSquareClick={handleSquareClick} />
+            <Board squares={squares} onSquareClick={handleSquareClick} isThereAWinner={!!winner}/>
             <p>Next Player: {isXNext ? "X" : "O"}</p>
             <p>{winner && `Winner is: ${winner}`}</p>
 
