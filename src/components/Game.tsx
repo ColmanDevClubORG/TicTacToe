@@ -19,10 +19,6 @@ export default function Game() {
             [2,4,6]
     ];
 
-    function checkSquareTaken(index: number): Boolean {
-        return squares[index] != null
-    }
-
     function checkCombination(comb: number[], newSquares: (string | null)[]): Boolean {
         return newSquares[comb[0]] !== null &&
                 newSquares[comb[1]] === newSquares[comb[0]] &&
@@ -40,16 +36,12 @@ export default function Game() {
     }
 
     function handleSquareClick(index: number) {
-        if(checkSquareTaken(index)) {
-            alert("this square is taken...")
-        } else {
-            const newSquares: (string | null)[] = [...squares]
+        const newSquares: (string | null)[] = [...squares]
             newSquares[index] = currentPlayer;
             const winner = calculateWinner(newSquares)
             setIsXNext(prev => !prev)
             setSquares(newSquares)
             setWinner(winner)
-        }    
     }
 
     return (
