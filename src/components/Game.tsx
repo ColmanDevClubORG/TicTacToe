@@ -39,7 +39,10 @@ export default function Game() {
         const newSquares: (string | null)[] = [...squares]
             newSquares[index] = currentPlayer;
             const winner = calculateWinner(newSquares)
-            setIsXNext(prev => !prev)
+            if(!winner) {
+                setIsXNext(prev => !prev)
+            }
+
             setSquares(newSquares)
             setWinner(winner)
     }
@@ -53,9 +56,8 @@ export default function Game() {
     return (
         <div className="game-container">
             <h1>Tic Tac Toe</h1>
-            <Board squares={squares} onSquareClick={handleSquareClick} isThereAWinner={!!winner}/>
-            <p>Next Player: {isXNext ? "X" : "O"}</p>
-            <p>{winner && `Winner is: ${winner}`}</p>
+            <Board squares={squares} onSquareClick={handleSquareClick} isGameOver={!!winner}/>
+            <p>{winner? `Winner is: ${winner}`: `Next Player: ${isXNext ? "X" : "O"}`}</p>
             {winner && <button onClick={reset}>Play Again</button>}
 
         </div>
